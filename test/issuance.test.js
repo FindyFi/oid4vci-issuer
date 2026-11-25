@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPair, exportJWK, SignJWT, jwtVerify, createLocalJWKSet, decodeProtectedHeader, calculateJwkThumbprint } from 'jose'
-import { SDJwtInstance } from '@sd-jwt/core'
+import { SdJwtInstance } from '@sd-jwt/core'
 import { ES256, digest } from '@sd-jwt/crypto-nodejs'
 import { createApp } from '../src/app.js'
 import { loadSigningKey } from '../src/keys.js'
@@ -286,7 +286,7 @@ test('vc+sd-jwt: the credential is an SD-JWT with no disclosures that verifies a
   for (const claim of ['cnf', '_sd', '_sd_alg']) assert.equal(claim in payload, false, claim)
 
   // And an SD-JWT library (as a wallet would use) accepts it, with no disclosures.
-  const verifier = new SDJwtInstance({ verifier: await ES256.getVerifier(jwk), hasher: digest })
+  const verifier = new SdJwtInstance({ verifier: await ES256.getVerifier(jwk), hasher: digest })
   const verified = await verifier.verify(sdJwt)
   assert.deepEqual(verified.payload, payload)
   assert.deepEqual(await verifier.getClaims(sdJwt), payload)
@@ -380,7 +380,7 @@ test('dc+sd-jwt: disclosable claims become disclosures, and a holder can leave t
   assert.deepEqual(payload.achievement, dcClaims.achievement)
 
   // A wallet sees every claim; a presentation with only the name leaves `sub` out.
-  const sdjwt = new SDJwtInstance({ verifier: await ES256.getVerifier(jwks.keys[0]), hasher: digest })
+  const sdjwt = new SdJwtInstance({ verifier: await ES256.getVerifier(jwks.keys[0]), hasher: digest })
   const all = await sdjwt.getClaims(sdJwt)
   const { iss, iat, cnf, _sd, _sd_alg, ...rest } = all
   assert.deepEqual(rest, claims)

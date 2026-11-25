@@ -9,6 +9,11 @@ version to pin.
 
 ## [Unreleased]
 
+### Changed
+
+- Dependencies updated: `@sd-jwt/core` 0.25 (its `SDJwtInstance` is now `SdJwtInstance`),
+  `@peculiar/x509` 3, `@aws-sdk/client-kms`, `jose`, `dotenv`.
+
 ## [0.0.8] - 2026-11-05
 
 ### Changed

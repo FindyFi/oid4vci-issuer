@@ -1,4 +1,4 @@
-import { SDJwtInstance } from '@sd-jwt/core'
+import { SdJwtInstance } from '@sd-jwt/core'
 import { ES256, digest, generateSalt } from '@sd-jwt/crypto-nodejs'
 
 // Everything specific to the wallet credential formats lives in this file.
@@ -106,7 +106,7 @@ function checkDisclosable(disclosable, credential) {
 // neither `_sd` nor `_sd_alg`. The header carries `x5c` when a certificate
 // chain is configured (see src/x5c.js).
 export async function signSdJwt(credential, configuration, { issuer, key, x5c, fed }, { holderJwk, holderKid, disclosable, validUntil } = {}) {
-  const sdjwt = new SDJwtInstance({
+  const sdjwt = new SdJwtInstance({
     // key.sign is a local key or KMS (src/keys.js); the library wants base64url.
     signer: async (data) => Buffer.from(await key.sign(Buffer.from(data))).toString('base64url'),
     signAlg: ES256.alg,
