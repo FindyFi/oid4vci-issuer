@@ -42,6 +42,14 @@ The image that gets deployed is built from this repository's `Dockerfile`, outsi
 `package-lock.json` is committed and `npm ci` depends on it, so a change that touches dependencies
 must commit the updated lockfile. CI builds the image on every pull request to catch this.
 
+## Keeping dependencies current
+
+Whenever you change code, update the dependencies too, as a commit of its own. After rebasing on
+`main`, run `npm outdated` and `npm update`, move the exact-pinned packages on purpose
+(`npm install --save-exact <pkg>@latest`), run the full suite, and commit `package.json` and
+`package-lock.json`. If an upgrade breaks something you can't fix within the task, leave that package
+where it was and say so in the commit message or the pull request.
+
 ## Releasing
 
 Bump `version` in `package.json`, move the `CHANGELOG.md` entries out of `## [Unreleased]`, and tag
