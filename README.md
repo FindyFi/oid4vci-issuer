@@ -280,6 +280,8 @@ node scripts/federation-metadata.js     # same questions, only prints the lines
 ```
 Display name, e.g. "Example University": Example University
 Organization name, e.g. the legal name (optional, Enter to skip): Example University Oy
+Description of the organization or the service (optional, Enter to skip): ...
+Organization website (https URL) (optional, Enter to skip): https://example.org
 Contacts (e-mail addresses or URLs), comma separated (optional, Enter to skip): it@example.org
 ...
 FEDERATION_ENTITY_METADATA='{"display_name":"Example University","organization_name":"Example University Oy","contacts":["it@example.org"]}'
@@ -295,7 +297,7 @@ Options (any of the value options skips the questions):
 |--------|---|
 | `--write [file]` | Put the lines in an env file (default `.env`): an existing `FEDERATION_*` line, or a commented-out one, is replaced in place, and the rest are appended. The file is created if needed. |
 | `--json` | Print only the metadata JSON, for a secret store or a Terraform variable. |
-| `--display-name`, `--organization-name`, `--homepage-uri`, `--logo-uri`, `--policy-uri` | The values. Every URL must be https. |
+| `--display-name`, `--organization-name`, `--description`, `--organization-uri`, `--homepage-uri`, `--logo-uri`, `--policy-uri` | The values. Every URL must be https. |
 | `--contact`, `--authority-hint` | May be repeated. |
 
 The `NAME='<json>'` form reads the same in `.env` (dotenv), Docker Compose

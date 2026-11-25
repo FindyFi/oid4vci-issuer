@@ -244,6 +244,11 @@ test('buildEntityMetadata drops empty answers and rejects an invalid result', ()
     display_name: 'Uni',
     homepage_uri: 'https://uni.example',
   })
+  assert.deepEqual(
+    buildEntityMetadata({ displayName: 'Uni', description: ' Issues degrees ', organizationUri: 'https://uni.example' }),
+    { display_name: 'Uni', description: 'Issues degrees', organization_uri: 'https://uni.example' }
+  )
+  assert.throws(() => buildEntityMetadata({ displayName: 'Uni', organizationUri: 'http://uni.example' }), /organization_uri must be an https URL/)
   assert.throws(() => buildEntityMetadata({ displayName: '' }), /display_name/)
   assert.throws(() => buildEntityMetadata({ displayName: 'Uni', logoUri: 'ftp://x' }), /logo_uri/)
 })

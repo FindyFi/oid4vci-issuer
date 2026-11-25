@@ -28,6 +28,8 @@ const { values, positionals } = parseArgs({
   options: {
     'display-name': { type: 'string' },
     'organization-name': { type: 'string' },
+    description: { type: 'string' },
+    'organization-uri': { type: 'string' },
     contact: { type: 'string', multiple: true },
     'homepage-uri': { type: 'string' },
     'logo-uri': { type: 'string' },
@@ -42,7 +44,7 @@ const { values, positionals } = parseArgs({
 const [file = '.env'] = positionals
 
 if (values.help) {
-  console.error('Usage: node scripts/federation-metadata.js [--write [file]] [--json] [--display-name … --organization-name … --contact … --homepage-uri … --logo-uri … --policy-uri … --authority-hint …]')
+  console.error('Usage: node scripts/federation-metadata.js [--write [file]] [--json] [--display-name … --organization-name … --description … --organization-uri … --contact … --homepage-uri … --logo-uri … --policy-uri … --authority-hint …]')
   process.exit(0)
 }
 
@@ -58,6 +60,8 @@ try {
 let answers = {
   displayName: values['display-name'],
   organizationName: values['organization-name'],
+  description: values.description,
+  organizationUri: values['organization-uri'],
   contacts: values.contact ?? [],
   homepageUri: values['homepage-uri'],
   logoUri: values['logo-uri'],
@@ -117,6 +121,8 @@ async function ask(defaults, { display }) {
     return {
       displayName: await line('Display name, e.g. "Example University"', { required: !display }),
       organizationName: await line('Organization name, e.g. the legal name'),
+      description: await line('Description of the organization or the service'),
+      organizationUri: await line('Organization website (https URL)'),
       contacts: await list('Contacts (e-mail addresses or URLs)'),
       homepageUri: await line('Homepage (https URL)'),
       logoUri: await line('Logo (https URL)'),

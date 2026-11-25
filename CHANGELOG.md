@@ -9,6 +9,12 @@ version to pin.
 
 ## [Unreleased]
 
+### Added
+
+- `description` and `organization_uri` in the OpenID Federation `federation_entity` metadata:
+  checked (strings, `organization_uri` https) and asked for by `npm run federation:setup`
+  (`--description`, `--organization-uri`). They were already passed through if set by hand.
+
 ### Changed
 
 - Dependencies updated: `@sd-jwt/core` 0.25 (its `SDJwtInstance` is now `SdJwtInstance`),
