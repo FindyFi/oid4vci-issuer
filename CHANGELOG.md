@@ -9,6 +9,8 @@ version to pin.
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-12-07
+
 ### Added
 
 - `description` and `organization_uri` in the OpenID Federation `federation_entity` metadata:
