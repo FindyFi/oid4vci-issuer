@@ -297,7 +297,7 @@ Options (any of the value options skips the questions):
 |--------|---|
 | `--write [file]` | Put the lines in an env file (default `.env`): an existing `FEDERATION_*` line, or a commented-out one, is replaced in place, and the rest are appended. The file is created if needed. |
 | `--json` | Print only the metadata JSON, for a secret store or a Terraform variable. |
-| `--display-name`, `--organization-name`, `--description`, `--organization-uri`, `--homepage-uri`, `--logo-uri`, `--policy-uri` | The values. Every URL must be https. |
+| `--display-name`, `--organization-name`, `--description`, `--organization-uri`, `--homepage-uri`, `--information-uri`, `--logo-uri`, `--policy-uri` | The values. Every URL must be https. |
 | `--contact`, `--authority-hint` | May be repeated. |
 
 The `NAME='<json>'` form reads the same in `.env` (dotenv), Docker Compose
