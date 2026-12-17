@@ -311,7 +311,7 @@ For the Docker Compose stack, `docker compose` reads `.env` next to
 so run the script there and restart. Check the result with
 
 ```sh
-curl -s http://localhost:4007/.well-known/openid-federation | cut -d. -f2 | base64 -d 2>/dev/null | jq .
+curl -sSf http://localhost:4007/.well-known/openid-federation | jq -R 'split(".")[1] | gsub("-";"+") | gsub("_";"/") | @base64d | fromjson'
 ```
 
 Whether a trust anchor will accept the entity is up to its registration
