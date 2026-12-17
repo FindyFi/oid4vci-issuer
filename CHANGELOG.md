@@ -15,6 +15,10 @@ version to pin.
   asked for by `npm run federation:setup` (`--information-uri`). It was already passed through if set
   by hand, but an `information_uri` that isn't https now stops the service from starting.
 
+### Changed
+
+- Dependencies updated: `@aws-sdk/client-kms`, `jose`.
+
 ## [0.0.9] - 2026-12-07
 
 ### Added
