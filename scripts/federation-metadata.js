@@ -32,6 +32,7 @@ const { values, positionals } = parseArgs({
     'organization-uri': { type: 'string' },
     contact: { type: 'string', multiple: true },
     'homepage-uri': { type: 'string' },
+    'information-uri': { type: 'string' },
     'logo-uri': { type: 'string' },
     'policy-uri': { type: 'string' },
     'authority-hint': { type: 'string', multiple: true },
@@ -44,7 +45,7 @@ const { values, positionals } = parseArgs({
 const [file = '.env'] = positionals
 
 if (values.help) {
-  console.error('Usage: node scripts/federation-metadata.js [--write [file]] [--json] [--display-name … --organization-name … --description … --organization-uri … --contact … --homepage-uri … --logo-uri … --policy-uri … --authority-hint …]')
+  console.error('Usage: node scripts/federation-metadata.js [--write [file]] [--json] [--display-name … --organization-name … --description … --organization-uri … --contact … --homepage-uri … --information-uri … --logo-uri … --policy-uri … --authority-hint …]')
   process.exit(0)
 }
 
@@ -64,6 +65,7 @@ let answers = {
   organizationUri: values['organization-uri'],
   contacts: values.contact ?? [],
   homepageUri: values['homepage-uri'],
+  informationUri: values['information-uri'],
   logoUri: values['logo-uri'],
   policyUri: values['policy-uri'],
   authorityHints: values['authority-hint'] ?? [],
@@ -125,6 +127,7 @@ async function ask(defaults, { display }) {
       organizationUri: await line('Organization website (https URL)'),
       contacts: await list('Contacts (e-mail addresses or URLs)'),
       homepageUri: await line('Homepage (https URL)'),
+      informationUri: await line('Page with more information for users (https URL)'),
       logoUri: await line('Logo (https URL)'),
       policyUri: await line('Policy / terms page (https URL)'),
       authorityHints: await list('Trust anchor or intermediate entity IDs above you (https URLs, if you have joined a federation)'),

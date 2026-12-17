@@ -7,7 +7,7 @@ import { credentialJwks } from './jwt-vc-issuer.js'
 // /.well-known/openid-federation, a signed JWT whose `iss` and `sub` are the
 // Entity Identifier, which is also the credential issuer identifier.
 
-const OPTIONAL_METADATA_STRINGS = ['organization_name', 'description', 'organization_uri', 'homepage_uri', 'logo_uri', 'policy_uri']
+const OPTIONAL_METADATA_STRINGS = ['organization_name', 'description', 'organization_uri', 'homepage_uri', 'information_uri', 'logo_uri', 'policy_uri']
 const DEFAULT_TTL = 86400
 
 function parseJson(name, value, what) {
@@ -97,7 +97,7 @@ export function checkEntityMetadata(metadata) {
   for (const name of OPTIONAL_METADATA_STRINGS) {
     if (metadata[name] !== undefined && typeof metadata[name] !== 'string') return `${name} must be a string.`
   }
-  for (const name of ['organization_uri', 'homepage_uri', 'logo_uri', 'policy_uri']) {
+  for (const name of ['organization_uri', 'homepage_uri', 'information_uri', 'logo_uri', 'policy_uri']) {
     if (metadata[name] !== undefined && !isHttpsUrl(metadata[name])) return `${name} must be an https URL.`
   }
   if (metadata.contacts !== undefined && (!Array.isArray(metadata.contacts) || metadata.contacts.some((c) => typeof c !== 'string'))) {
@@ -174,7 +174,7 @@ export function createEntityConfigurationHandler({ credentialIssuer, credentialC
 // `contacts` is an array of strings. With an issuer `display`, display_name
 // may be left out: the service fills it in at startup. Throws on an invalid
 // result.
-export function buildEntityMetadata({ displayName, organizationName, description, organizationUri, homepageUri, logoUri, policyUri, contacts = [] }, { display } = {}) {
+export function buildEntityMetadata({ displayName, organizationName, description, organizationUri, homepageUri, informationUri, logoUri, policyUri, contacts = [] }, { display } = {}) {
   const metadata = {
     ...(displayName?.trim() ? { display_name: displayName.trim() } : {}),
     ...(organizationName?.trim() ? { organization_name: organizationName.trim() } : {}),
@@ -182,6 +182,7 @@ export function buildEntityMetadata({ displayName, organizationName, description
     ...(organizationUri?.trim() ? { organization_uri: organizationUri.trim() } : {}),
     ...(contacts.length ? { contacts } : {}),
     ...(homepageUri?.trim() ? { homepage_uri: homepageUri.trim() } : {}),
+    ...(informationUri?.trim() ? { information_uri: informationUri.trim() } : {}),
     ...(logoUri?.trim() ? { logo_uri: logoUri.trim() } : {}),
     ...(policyUri?.trim() ? { policy_uri: policyUri.trim() } : {}),
   }

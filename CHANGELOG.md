@@ -9,6 +9,12 @@ version to pin.
 
 ## [Unreleased]
 
+### Added
+
+- `information_uri` in the OpenID Federation `federation_entity` metadata: checked (an https URL) and
+  asked for by `npm run federation:setup` (`--information-uri`). It was already passed through if set
+  by hand, but an `information_uri` that isn't https now stops the service from starting.
+
 ## [0.0.9] - 2026-12-07
 
 ### Added
