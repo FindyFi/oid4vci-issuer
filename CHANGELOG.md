@@ -18,6 +18,10 @@ version to pin.
   refused with `invalid_grant` even with the right `tx_code`, and a new offer is needed. Until now the
   number of guesses at the five-digit code was unlimited.
 
+### Changed
+
+- Dependencies updated: `@aws-sdk/client-kms`, `@peculiar/x509`, `@sd-jwt/core`.
+
 ## [0.0.10] - 2026-12-17
 
 ### Added
