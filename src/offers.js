@@ -29,7 +29,16 @@ export function createOfferHandlers({ store, credentialIssuer, checkOffer }) {
     const txCodeValue = txCode ? String(randomInt(10 ** (TX_CODE_LENGTH - 1), 10 ** TX_CODE_LENGTH)) : undefined
     store.set(
       offerKey(code),
-      { credentialConfigurationId, unsignedCredential, disclosable, validUntil, txCode: txCodeValue, used: false },
+      {
+        credentialConfigurationId,
+        unsignedCredential,
+        disclosable,
+        validUntil,
+        txCode: txCodeValue,
+        wrongTxCodes: 0,
+        used: false,
+        expiresAt: Date.now() + OFFER_TTL_MS,
+      },
       OFFER_TTL_MS
     )
 

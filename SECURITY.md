@@ -27,7 +27,8 @@ Two properties are worth stating plainly, because they are design decisions rath
 - **Offers are bearer credentials.** The wallet's proof-of-possession JWT is verified (algorithm,
   signature, audience, `typ`, and a nonce this service issued and has not yet seen used), but the key
   in it is not bound to `credentialSubject.id`. Anyone holding a valid pre-authorized code can
-  therefore collect the credential. Use `txCode` where that matters.
+  therefore collect the credential. Use `txCode` where that matters. An offer takes at most five
+  wrong `tx_code` values, so the five-digit code can't be guessed by trying them all.
 - **The Nonce Endpoint is unauthenticated**, as OID4VCI 1.0 Section 7 requires. It is therefore
   reachable by anyone, and nonces are held in memory until they expire.
 

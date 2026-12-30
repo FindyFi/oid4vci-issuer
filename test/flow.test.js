@@ -274,6 +274,98 @@ describe('token endpoint', () => {
     const right = await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })
     assert.equal(right.res.status, 200)
   })
+
+  // Real tx_codes start at 10000, so '00000' is always a wrong one.
+  async function guessWrong(preAuthorizedCode, times) {
+    for (let i = 0; i < times; i++) {
+      const { res, body } = await redeem(preAuthorizedCode, { tx_code: '00000' })
+      assert.equal(res.status, 400)
+      assert.equal(body.error, 'invalid_grant')
+    }
+  }
+
+  test('accepts the right tx_code after four wrong ones', async () => {
+    const { body: offer } = await createOffer({ txCode: true })
+    await guessWrong(offer.preAuthorizedCode, 4)
+    assert.equal((await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })).res.status, 200)
+  })
+
+  test('refuses even the right tx_code after five wrong ones', async () => {
+    const { body: offer } = await createOffer({ txCode: true })
+    await guessWrong(offer.preAuthorizedCode, 5)
+
+    const { res, body } = await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })
+    assert.equal(res.status, 400)
+    assert.equal(body.error, 'invalid_grant')
+    assert.match(body.error_description, /new credential offer/)
+
+    // The limit is per offer.
+    const { body: other } = await createOffer({ txCode: true })
+    assert.equal((await redeem(other.preAuthorizedCode, { tx_code: other.txCode })).res.status, 200)
+  })
+
+  test('does not count a request without a tx_code as a guess', async () => {
+    const { body: offer } = await createOffer({ txCode: true })
+    for (let i = 0; i < 6; i++) assert.equal((await redeem(offer.preAuthorizedCode)).res.status, 400)
+    assert.equal((await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })).res.status, 200)
+  })
+
+  test('lets a wallet that already has its token finish after five wrong tx_codes', async () => {
+    const { body: offer } = await createOffer({ txCode: true })
+    const { body: token } = await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })
+    await guessWrong(offer.preAuthorizedCode, 5)
+
+    const proofJwt = await makeProof({ nonce: await requestNonce() })
+    const { res } = await requestCredential({ accessToken: token.access_token, proofJwt })
+    assert.equal(res.status, 200)
+  })
+})
+
+describe('request logging', () => {
+  // JSON.parse accepts nesting deep enough to overflow the stack of anything
+  // that walks it recursively, and the log line is written after the response,
+  // where an exception ends the process.
+  const nested = (depth) => '['.repeat(depth) + ']'.repeat(depth)
+
+  // The line can reach this process after the response it is about.
+  async function logged(server, pattern) {
+    for (let i = 0; i < 100 && !pattern.test(server.stdout); i++) await new Promise((resolve) => setTimeout(resolve, 20))
+    assert.match(server.stdout, pattern)
+    return server.stdout.match(pattern)
+  }
+
+  test('survives deeply nested JSON in a body and in a JWT header', async (t) => {
+    const logging = await startIssuer({ env: { LOG_REQUESTS: '1' } })
+    t.after(() => logging.stop())
+    const post = (body) =>
+      fetch(`${logging.baseUrl}/token`, { method: 'POST', headers: { 'content-type': 'application/json' }, body })
+
+    const header = Buffer.from(`{"alg":${nested(30_000)}}`).toString('base64url')
+    for (const body of [`{"a":${nested(40_000)}}`, JSON.stringify({ proof: `${header}.e30.x` })]) {
+      assert.equal((await post(body)).status, 400)
+      assert.equal((await fetch(`${logging.baseUrl}/healthz`)).status, 200)
+    }
+    await logged(logging, /POST \/token -> 400 body=\{"a":\[+"\.\.\."\]+\}/)
+    await logged(logging, /POST \/token -> 400 body=\{"proof":\{"jwtHeader":\{"alg":\[+"\.\.\."\]+\}\}\}/)
+  })
+
+  test('logs the shape of a credential request and only the header of its proof', async (t) => {
+    const logging = await startIssuer({ env: { LOG_REQUESTS: '1' } })
+    t.after(() => logging.stop())
+    const proofJwt = await makeProof({ nonce: 'secret-nonce', audience: logging.credentialIssuer })
+    await fetch(`${logging.baseUrl}/credential`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ credential_configuration_id: 'secret-id', proofs: { jwt: [proofJwt] } }),
+    })
+
+    const [line, body] = await logged(logging, /^POST \/credential .* body=(\{.*\}) error=.*$/m)
+    const { credential_configuration_id: id, proofs } = JSON.parse(body)
+    assert.equal(id, 'string')
+    assert.equal(proofs.jwt[0].jwtHeader.typ, 'openid4vci-proof+jwt')
+    assert.equal(proofs.jwt[0].jwtHeader.jwk.kty, 'EC')
+    assert.doesNotMatch(line, /secret/)
+  })
 })
 
 describe('credential issuance', () => {

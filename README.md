@@ -374,6 +374,8 @@ Coordinator-facing (should sit behind network isolation and/or `COORDINATOR_TOKE
   rejected with 400 if the list names a claim that isn't in the credential,
   repeats one, names `vct` or `status` (SD-JWT VC keeps those always
   disclosed), or is sent for any other format.
+  `txCode: true` asks the wallet for a five-digit transaction code, returned
+  as `txCode`; send it to the user over another channel than the offer.
   `validUntil` (SD-JWT only) is an ISO 8601 date-time at which the credential
   expires: the issuer sets `exp` from it. A `vc+sd-jwt` credential's own
   `validUntil` sets `exp` too, and when both are sent they must be the same.
@@ -417,7 +419,10 @@ Wallet-facing (public):
   section 4.1.2.1). Wallets on the pre-authorized code flow never call it.
 - `POST /token` — pre-authorized_code grant (form-encoded, standard OAuth2
   token endpoint shape). Per 1.0 (unlike some pre-1.0 drafts), the response
-  does **not** include `c_nonce` — get that from `/nonce` instead.
+  does **not** include `c_nonce` — get that from `/nonce` instead. After five
+  wrong `tx_code` values the offer's code is refused with `invalid_grant`,
+  also with the right one: create a new offer. The offer's status does not
+  show this.
 - `POST /nonce` — Section 7. Unauthenticated (not a protected resource, per
   spec), empty request body, returns `{ c_nonce }`.
 - `POST /credential` — body must include a matching `credential_configuration_id`.

@@ -115,13 +115,27 @@ function requestLogger(req, res, next) {
   next()
 }
 
-function describe(value) {
-  if (Array.isArray(value)) return value.map(describe)
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, describe(v)]))
-  if (typeof value === 'string' && value.split('.').length === 3) {
-    try {
-      return { jwtHeader: JSON.parse(Buffer.from(value.split('.')[0], 'base64url')) }
-    } catch {}
-  }
-  return typeof value
+// Deeper levels are logged as '...'. JSON.parse accepts far deeper nesting than
+// a recursive function or JSON.stringify can walk, and a stack overflow while
+// logging would end the process, so both the body and a JWT header (also the
+// client's JSON) go through mapLeaves.
+const MAX_LOG_DEPTH = 10
+
+function mapLeaves(value, leaf, depth = 0) {
+  if (!value || typeof value !== 'object') return leaf(value)
+  if (depth === MAX_LOG_DEPTH) return '...'
+  if (Array.isArray(value)) return value.map((v) => mapLeaves(v, leaf, depth + 1))
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mapLeaves(v, leaf, depth + 1)]))
+}
+
+function describe(body) {
+  return mapLeaves(body, (value) => {
+    if (typeof value === 'string' && value.split('.').length === 3) {
+      try {
+        const header = JSON.parse(Buffer.from(value.split('.')[0], 'base64url'))
+        return { jwtHeader: mapLeaves(header, (v) => v) }
+      } catch {}
+    }
+    return typeof value
+  })
 }

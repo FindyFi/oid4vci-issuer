@@ -9,6 +9,19 @@ version to pin.
 
 ## [Unreleased]
 
+### Security
+
+- A deeply nested JSON body, or a JWT with a deeply nested header, no longer stops the service when
+  `LOG_REQUESTS=1` is set. No token was needed to send one. Without `LOG_REQUESTS` the service was
+  not affected.
+- `/token` takes at most five wrong `tx_code` values per offer. After that the pre-authorized code is
+  refused with `invalid_grant` even with the right `tx_code`, and a new offer is needed. Until now the
+  number of guesses at the five-digit code was unlimited.
+
+### Changed
+
+- Dependencies updated: `@aws-sdk/client-kms`, `@peculiar/x509`, `@sd-jwt/core`.
+
 ## [0.0.10] - 2026-12-17
 
 ### Added
