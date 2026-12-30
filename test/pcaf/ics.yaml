@@ -1,0 +1,38 @@
+# What this service declares to PCAF: a non-qualified EAA Provider, SD-JWT VC, pre-authorized code only.
+# PCAF has no way to declare: no HAIP, no DPoP, no wallet attestation, no key attestation.
+profiles: [P-E, P-SD, P-PA, P-DB, P-NDB, P-SHORT, P-NOT, P-DPN]
+items:
+  ICS-01: non-qualified EAA Provider
+  ICS-02: SD-JWT VC
+  ICS-02.SD: credential-a
+  ICS-02.second: credential-a-2
+  ICS-03: pre-authorized code
+  ICS-03.tx_code: with and without
+  ICS-04: device-bound and not device-bound
+  ICS-04.NDB.SD: credential-a-ndb
+  ICS-05: short-lived
+  ICS-05.short.SD: credential-a-short
+  ICS-05.validity_period: PT23H
+  ICS-05.short.validity_period: PT23H
+  ICS-05.identifier_list: "No"
+  ICS-05.suspension: "No"
+  ICS-06: none
+  ICS-06.change_subject: "No"
+  ICS-06.user_revocation_request: "No"
+  ICS-07: "No"
+  ICS-08: "No"
+  ICS-09: "No"
+  ICS-10: "No"
+  ICS-11: "Yes"
+  ICS-12: "No"
+  ICS-13.dpop_nonce: "No"
+  ICS-13.nonce_endpoint: "Yes"
+  ICS-13.dpop_required: "No"
+  # ICS-14.T_skew: PT1S # only for the test cases that wait for an expiry, see README.md
+  ICS-14.pre_authorized_code: PT10M
+  ICS-14.c_nonce: PT5M
+  ICS-14.access_token: PT5M
+  ICS-16.timestamp_precision: PT1S
+  ICS-17: seeds SUBJ-1 and SUBJ-2
+  ICS-18: accept
+  ICS-19: "No"
