@@ -274,6 +274,51 @@ describe('token endpoint', () => {
     const right = await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })
     assert.equal(right.res.status, 200)
   })
+
+  // Real tx_codes start at 10000, so '00000' is always a wrong one.
+  async function guessWrong(preAuthorizedCode, times) {
+    for (let i = 0; i < times; i++) {
+      const { res, body } = await redeem(preAuthorizedCode, { tx_code: '00000' })
+      assert.equal(res.status, 400)
+      assert.equal(body.error, 'invalid_grant')
+    }
+  }
+
+  test('accepts the right tx_code after four wrong ones', async () => {
+    const { body: offer } = await createOffer({ txCode: true })
+    await guessWrong(offer.preAuthorizedCode, 4)
+    assert.equal((await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })).res.status, 200)
+  })
+
+  test('refuses even the right tx_code after five wrong ones', async () => {
+    const { body: offer } = await createOffer({ txCode: true })
+    await guessWrong(offer.preAuthorizedCode, 5)
+
+    const { res, body } = await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })
+    assert.equal(res.status, 400)
+    assert.equal(body.error, 'invalid_grant')
+    assert.match(body.error_description, /new credential offer/)
+
+    // The limit is per offer.
+    const { body: other } = await createOffer({ txCode: true })
+    assert.equal((await redeem(other.preAuthorizedCode, { tx_code: other.txCode })).res.status, 200)
+  })
+
+  test('does not count a request without a tx_code as a guess', async () => {
+    const { body: offer } = await createOffer({ txCode: true })
+    for (let i = 0; i < 6; i++) assert.equal((await redeem(offer.preAuthorizedCode)).res.status, 400)
+    assert.equal((await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })).res.status, 200)
+  })
+
+  test('lets a wallet that already has its token finish after five wrong tx_codes', async () => {
+    const { body: offer } = await createOffer({ txCode: true })
+    const { body: token } = await redeem(offer.preAuthorizedCode, { tx_code: offer.txCode })
+    await guessWrong(offer.preAuthorizedCode, 5)
+
+    const proofJwt = await makeProof({ nonce: await requestNonce() })
+    const { res } = await requestCredential({ accessToken: token.access_token, proofJwt })
+    assert.equal(res.status, 200)
+  })
 })
 
 describe('request logging', () => {

@@ -147,6 +147,18 @@ test('a wrong tx_code is rejected at the token endpoint', async () => {
   assert.equal(token.error, 'invalid_grant')
 })
 
+test('a wrong tx_code does not extend the offer', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+  const { body: created } = await createOffer()
+  const offerStatus = async () => (await fetch(`${base}/instance/t1/offers/${created.preAuthorizedCode}`)).status
+
+  t.mock.timers.tick((created.expiresIn - 60) * 1000)
+  assert.equal((await redeem({ ...created, txCode: 'wrong' })).tokenRes.status, 400)
+  assert.equal(await offerStatus(), 200)
+  t.mock.timers.tick(61 * 1000)
+  assert.equal(await offerStatus(), 404)
+})
+
 test('a replayed nonce is rejected', async () => {
   const first = await createOffer({ credentialConfigurationId: CONFIG_ID, unsignedCredential })
   const a = await redeem(first.body)
