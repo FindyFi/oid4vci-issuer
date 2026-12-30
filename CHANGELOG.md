@@ -9,6 +9,12 @@ version to pin.
 
 ## [Unreleased]
 
+### Security
+
+- A deeply nested JSON body, or a JWT with a deeply nested header, no longer stops the service when
+  `LOG_REQUESTS=1` is set. No token was needed to send one. Without `LOG_REQUESTS` the service was
+  not affected.
+
 ## [0.0.10] - 2026-12-17
 
 ### Added

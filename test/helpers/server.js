@@ -121,8 +121,9 @@ export async function startIssuer({ coordinatorToken = 'test-coordinator-token',
   })
 
   let stderr = ''
+  let stdout = ''
   child.stderr.on('data', (chunk) => (stderr += chunk))
-  child.stdout.resume()
+  child.stdout.on('data', (chunk) => (stdout += chunk))
 
   try {
     await waitForHealth(credentialIssuer, child)
@@ -140,9 +141,15 @@ export async function startIssuer({ coordinatorToken = 'test-coordinator-token',
     get stderr() {
       return stderr
     },
+    get stdout() {
+      return stdout
+    },
     async stop() {
-      child.kill('SIGTERM')
-      await once(child, 'exit')
+      // Already gone if a test crashed it: there is no second 'exit' to wait for.
+      if (child.exitCode === null) {
+        child.kill('SIGTERM')
+        await once(child, 'exit')
+      }
       await signingService.stop()
     },
   }

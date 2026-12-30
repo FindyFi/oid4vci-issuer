@@ -276,6 +276,53 @@ describe('token endpoint', () => {
   })
 })
 
+describe('request logging', () => {
+  // JSON.parse accepts nesting deep enough to overflow the stack of anything
+  // that walks it recursively, and the log line is written after the response,
+  // where an exception ends the process.
+  const nested = (depth) => '['.repeat(depth) + ']'.repeat(depth)
+
+  // The line can reach this process after the response it is about.
+  async function logged(server, pattern) {
+    for (let i = 0; i < 100 && !pattern.test(server.stdout); i++) await new Promise((resolve) => setTimeout(resolve, 20))
+    assert.match(server.stdout, pattern)
+    return server.stdout.match(pattern)
+  }
+
+  test('survives deeply nested JSON in a body and in a JWT header', async (t) => {
+    const logging = await startIssuer({ env: { LOG_REQUESTS: '1' } })
+    t.after(() => logging.stop())
+    const post = (body) =>
+      fetch(`${logging.baseUrl}/token`, { method: 'POST', headers: { 'content-type': 'application/json' }, body })
+
+    const header = Buffer.from(`{"alg":${nested(30_000)}}`).toString('base64url')
+    for (const body of [`{"a":${nested(40_000)}}`, JSON.stringify({ proof: `${header}.e30.x` })]) {
+      assert.equal((await post(body)).status, 400)
+      assert.equal((await fetch(`${logging.baseUrl}/healthz`)).status, 200)
+    }
+    await logged(logging, /POST \/token -> 400 body=\{"a":\[+"\.\.\."\]+\}/)
+    await logged(logging, /POST \/token -> 400 body=\{"proof":\{"jwtHeader":\{"alg":\[+"\.\.\."\]+\}\}\}/)
+  })
+
+  test('logs the shape of a credential request and only the header of its proof', async (t) => {
+    const logging = await startIssuer({ env: { LOG_REQUESTS: '1' } })
+    t.after(() => logging.stop())
+    const proofJwt = await makeProof({ nonce: 'secret-nonce', audience: logging.credentialIssuer })
+    await fetch(`${logging.baseUrl}/credential`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ credential_configuration_id: 'secret-id', proofs: { jwt: [proofJwt] } }),
+    })
+
+    const [line, body] = await logged(logging, /^POST \/credential .* body=(\{.*\}) error=.*$/m)
+    const { credential_configuration_id: id, proofs } = JSON.parse(body)
+    assert.equal(id, 'string')
+    assert.equal(proofs.jwt[0].jwtHeader.typ, 'openid4vci-proof+jwt')
+    assert.equal(proofs.jwt[0].jwtHeader.jwk.kty, 'EC')
+    assert.doesNotMatch(line, /secret/)
+  })
+})
+
 describe('credential issuance', () => {
   test('issues a signed credential for a valid proof', async () => {
     const { body: offer } = await createOffer()
